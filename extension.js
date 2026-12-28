@@ -48,11 +48,20 @@ export default class HotEdgeExtension extends Extension {
     }
 
     disable() {
-        Main.layoutManager.disconnect(this._edgeHandlerId);
-        this._settings.disconnect(this._settingsHandlerId);
+        const hadEdgeHandler = this._edgeHandlerId !== null;
+        if (hadEdgeHandler) {
+            Main.layoutManager.disconnect(this._edgeHandlerId);
+            this._edgeHandlerId = null;
+        }
+        if (this._settingsHandlerId !== null) {
+            this._settings.disconnect(this._settingsHandlerId);
+            this._settingsHandlerId = null;
+        }
         this._settings = null;
 
-        Main.layoutManager._updateHotCorners();
+        if (hadEdgeHandler) {
+            Main.layoutManager._updateHotCorners();
+        }
     }
 
     _onSettingsChange() {
